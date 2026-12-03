@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>公司文件中心</title>
+<style>
+:root{--bg:#f5f6f8;--card:#fff;--text:#1f2937;--muted:#6b7280;--line:#e5e7eb;--accent:#2563eb;--accent-soft:#e8f0fe;--new:#16a34a;--warn:#d97706}
+@media (prefers-color-scheme:dark){:root{--bg:#111418;--card:#1b2027;--text:#e5e7eb;--muted:#9ca3af;--line:#2d343d;--accent:#60a5fa;--accent-soft:#1e2a3d;--new:#4ade80;--warn:#fbbf24}}
+*{box-sizing:border-box}
+body{margin:0;font-family:-apple-system,"Microsoft JhengHei","PingFang TC",sans-serif;background:var(--bg);color:var(--text)}
+header{background:var(--card);border-bottom:1px solid var(--line);padding:14px 20px;display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+header h1{font-size:20px;margin:0;flex:1;min-width:160px}
+header .ver{font-size:12px;color:var(--muted)}
+#q{padding:9px 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--text);width:240px;max-width:100%;font-size:14px}
+.layout{display:flex;gap:20px;padding:20px;max-width:1100px;margin:0 auto}
+nav{width:210px;flex-shrink:0}
+nav button{display:flex;width:100%;align-items:center;gap:8px;text-align:left;padding:10px 12px;margin-bottom:6px;border:1px solid transparent;border-radius:8px;background:transparent;color:var(--text);font-size:14px;cursor:pointer}
+nav button:hover{background:var(--accent-soft)}
+nav button.on{background:var(--accent-soft);border-color:var(--accent);font-weight:600}
+nav .cnt{margin-left:auto;font-size:12px;color:var(--muted)}
+main{flex:1;min-width:0}
+.bar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
+.bar h2{margin:0;font-size:17px;flex:1}
+.bar small{display:block;color:var(--muted);font-weight:400;font-size:13px;margin-top:2px}
+.btn{padding:8px 14px;border-radius:8px;border:1px solid var(--accent);background:var(--accent);color:#fff;font-size:14px;cursor:pointer;text-decoration:none;display:inline-block}
+.btn.ghost{background:transparent;color:var(--accent)}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px;margin-bottom:10px;display:flex;gap:12px;align-items:flex-start}
+.card input[type=checkbox]{margin-top:6px;width:17px;height:17px}
+.ext{flex-shrink:0;width:46px;height:46px;border-radius:8px;background:var(--accent-soft);color:var(--accent);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700}
+.info{flex:1;min-width:0}
+.info h3{margin:0 0 4px;font-size:15px}
+.info p{margin:0 0 6px;color:var(--muted);font-size:13px}
+.meta{font-size:12px;color:var(--muted);display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.tag{padding:1px 8px;border-radius:99px;font-size:11px;border:1px solid var(--line)}
+.tag.new{color:var(--new);border-color:var(--new)}
+.tag.upd{color:var(--warn);border-color:var(--warn)}
+.link{background:none;border:none;color:var(--accent);cursor:pointer;font-size:12px;padding:0}
+.log{margin:8px 0 0;padding:8px 12px;background:var(--bg);border-radius:8px;font-size:12px;list-style:none}
+.log li{padding:2px 0}
+.empty{text-align:center;color:var(--muted);padding:40px 0}
+@media(max-width:700px){.layout{flex-direction:column;padding:12px}nav{width:100%;display:flex;gap:6px;overflow-x:auto}nav button{width:auto;white-space:nowrap;margin:0}.card{flex-wrap:wrap}}
+</style>
+</head>
+<body>
+<header>
+  <h1 id="title">文件中心</h1>
+  <input id="q" type="search" placeholder="🔍 搜尋文件名稱或說明">
+  <span class="ver" id="dv"></span>
+</header>
+<div class="layout">
+  <nav id="nav"></nav>
+  <main>
+    <div class="bar">
+      <h2 id="ctitle"></h2>
+      <label style="font-size:13px"><input type="checkbox" id="all"> 全選</label>
+      <button class="btn" id="dlSel" disabled>下載選取 (0)</button>
+    </div>
+    <div id="list"></div>
+  </main>
+</div>
+
+<script src="documents.js"></script>
+<script>
+const D = window.DOC_CENTER;
+let cur = "all", selected = new Set(), openLog = new Set();
+
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const ext = f => (f.split(".").pop() || "").toUpperCase().slice(0,4);
+const fname = f => f.split("/").pop();
+
+/* 記錄「你下載過哪個版本」，之後文件有新版就會提示 */
+function getSeen(id){ try{ return localStorage.getItem("doc_"+id); }catch(e){ return null; } }
+function setSeen(id,v){ try{ localStorage.setItem("doc_"+id,v); }catch(e){} }
+
+function isNew(d){ return (Date.now() - new Date(d.updated).getTime()) < 30*86400000; }
+
+function docsInView(){
+  const kw = document.getElementById("q").value.trim().toLowerCase();
+  return D.documents.filter(d =>
+    (cur==="all" || d.categories.includes(cur)) &&
+    (!kw || (d.name+" "+(d.desc||"")).toLowerCase().includes(kw))
+  );
+}
+
+function renderNav(){
+  const items = [{id:"all",name:"全部文件",icon:"📁"}, ...D.categories];
+  document.getElementById("nav").innerHTML = items.map(c => {
+    const n = c.id==="all" ? D.documents.length : D.documents.filter(d=>d.categories.includes(c.id)).length;
+    return `<button class="${c.id===cur?"on":""}" data-c="${esc(c.id)}">${c.icon||""} ${esc(c.name)}<span class="cnt">${n}</span></button>`;
+  }).join("");
+  document.querySelectorAll("nav button").forEach(b => b.onclick = () => { cur=b.dataset.c; selected.clear(); render(); });
+}
+
+function render(){
+  renderNav();
+  const c = D.categories.find(x=>x.id===cur);
+  document.getElementById("ctitle").innerHTML =
+    esc(c ? c.name : "全部文件") + `<small>${esc(c ? c.desc : "顯示所有分類的文件")}</small>`;
+  const list = docsInView();
+  const box = document.getElementById("list");
+  if(!list.length){ box.innerHTML = `<div class="empty">找不到符合的文件</div>`; updateSel(); return; }
+  box.innerHTML = list.map(d => {
+    const seen = getSeen(d.id);
+    const badges = [
+      isNew(d) ? `<span class="tag new">近期更新</span>` : "",
+      (seen && seen !== d.version) ? `<span class="tag upd">你下載的是 v${esc(seen)}，有新版</span>` : ""
+    ].join("");
+    const log = openLog.has(d.id) && d.changelog ? `<ul class="log">${d.changelog.map(l=>`<li><b>v${esc(l.version)}</b>（${esc(l.date)}）${esc(l.note)}</li>`).join("")}</ul>` : "";
+    return `<div class="card">
+      <input type="checkbox" data-id="${d.id}" ${selected.has(d.id)?"checked":""}>
+      <div class="ext">${esc(ext(d.file))}</div>
+      <div class="info">
+        <h3>${esc(d.name)}</h3>
+        <p>${esc(d.desc)}</p>
+        <div class="meta"><span>版本 v${esc(d.version)}</span><span>更新日期 ${esc(d.updated)}</span>${badges}
+          ${d.changelog ? `<button class="link" data-log="${d.id}">${openLog.has(d.id)?"收合":"版本紀錄"}</button>`:""}</div>
+        ${log}
+      </div>
+      <button class="btn" data-dl="${d.id}">下載</button>
+    </div>`;
+  }).join("");
+  box.querySelectorAll("[data-dl]").forEach(b => b.onclick = () => { download(b.dataset.dl); render(); });
+  box.querySelectorAll("[data-log]").forEach(b => b.onclick = () => { const i=b.dataset.log; openLog.has(i)?openLog.delete(i):openLog.add(i); render(); });
+  box.querySelectorAll("input[type=checkbox]").forEach(b => b.onchange = () => { b.checked?selected.add(b.dataset.id):selected.delete(b.dataset.id); updateSel(); });
+  updateSel();
+}
+
+function updateSel(){
+  const vis = docsInView().map(d=>d.id);
+  const n = vis.filter(id=>selected.has(id)).length;
+  const btn = document.getElementById("dlSel");
+  btn.textContent = `下載選取 (${n})`; btn.disabled = n===0;
+  document.getElementById("all").checked = vis.length>0 && n===vis.length;
+}
+
+function download(id){
+  const d = D.documents.find(x=>x.id===id); if(!d) return;
+  const a = document.createElement("a");
+  a.href = d.file; a.download = fname(d.file);
+  document.body.appendChild(a); a.click(); a.remove();
+  setSeen(d.id, d.version);
+}
+
+document.getElementById("all").onchange = e => {
+  docsInView().forEach(d => e.target.checked ? selected.add(d.id) : selected.delete(d.id));
+  render();
+};
+document.getElementById("dlSel").onclick = () => {
+  const ids = docsInView().map(d=>d.id).filter(id=>selected.has(id));
+  ids.forEach((id,i) => setTimeout(()=>download(id), i*500));   // 間隔下載，避免瀏覽器擋掉
+  setTimeout(render, ids.length*500+100);
+};
+document.getElementById("q").oninput = render;
+
+document.title = D.title;
+document.getElementById("title").textContent = "📚 " + D.title;
+document.getElementById("dv").textContent = "清單版本 " + D.dataVersion;
+render();
+</script>
+</body>
+</html>
