@@ -332,14 +332,19 @@ window.DOC_CENTER = {
     {
       "id": "d016",
       "name": "流動資產_庫存盤點報告表",
-      "desc": "115年度流動資產庫存盤點報告表（分公司用），含職務交接表。",
-      "file": "files/流動資產_庫存盤點報告表.pdf",
+      "desc": "流動資產庫存盤點報告表（分公司用），含職務交接表（空白版）。",
+      "file": "files/流動資產_庫存盤點報告表.docx",
       "categories": [
         "finance"
       ],
-      "version": "1.0",
+      "version": "1.1",
       "updated": "2026-12-03",
       "changelog": [
+        {
+          "version": "1.1",
+          "date": "2026-12-03",
+          "note": "換成空白版（原為已簽名版本），改為可編輯 docx"
+        },
         {
           "version": "1.0",
           "date": "2026-12-03",
@@ -542,6 +547,24 @@ window.DOC_CENTER = {
           "version": "1.0",
           "date": "2026-12-03",
           "note": "上傳正式檔案（原檔版本 v20260330）"
+        }
+      ]
+    },
+    {
+      "id": "d028",
+      "name": "固定資產_庫存盤點報告表",
+      "desc": "115年度固定資產庫存盤點報告表（分校用），含職務交接表。",
+      "file": "files/固定資產_庫存盤點報告表.docx",
+      "categories": [
+        "finance"
+      ],
+      "version": "1.0",
+      "updated": "2026-12-03",
+      "changelog": [
+        {
+          "version": "1.0",
+          "date": "2026-12-03",
+          "note": "上傳正式檔案（115年度）"
         }
       ]
     }
