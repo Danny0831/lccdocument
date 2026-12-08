@@ -567,6 +567,42 @@ window.DOC_CENTER = {
           "note": "上傳正式檔案（115年度）"
         }
       ]
+    },
+    {
+      "id": "d029",
+      "name": "PTC及LINUX週申請表",
+      "desc": "PTC 及 Linux（Red Hat）教材專用的採購／資產異動週申請表（XX分校，第一版）。",
+      "file": "files/PTC及LINUX週申請表.docx",
+      "categories": [
+        "material"
+      ],
+      "version": "1.0",
+      "updated": "2026-12-03",
+      "changelog": [
+        {
+          "version": "1.0",
+          "date": "2026-12-03",
+          "note": "上傳正式檔案（第一版）"
+        }
+      ]
+    },
+    {
+      "id": "d030",
+      "name": "_PTC教材專用附件_原廠教材學員申請資料",
+      "desc": "PTC 原廠教材專用附件，填寫領用學員的學號、姓名、英文名等申請資料。",
+      "file": "files/_PTC教材專用附件_原廠教材學員申請資料.xlsx",
+      "categories": [
+        "material"
+      ],
+      "version": "1.0",
+      "updated": "2026-12-03",
+      "changelog": [
+        {
+          "version": "1.0",
+          "date": "2026-12-03",
+          "note": "上傳正式檔案"
+        }
+      ]
     }
   ]
 };
